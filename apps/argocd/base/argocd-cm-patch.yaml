@@ -3,8 +3,6 @@ kind: ConfigMap
 metadata:
   name: argocd-cm
 data:
-  # Preserve resource tracking across the Argo CD 3.0 upgrade.
-  application.resourceTrackingMethod: label
   # some resources are manipulated dynamically (e.g. by operators) after deployment
   # -> ArgoCD shows "Out of sync" for these resources
   # -> ignore these dynamically changed fields
