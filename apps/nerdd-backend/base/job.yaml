@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nerdd-backend-init
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: nerdd-backend-init
+          image: ghcr.io/molinfo-vienna/nerdd-backend:latest
+          imagePullPolicy: Always
+          command: ["/env/bin/python3", "-m", "nerdd_backend.init"]
+          args:
+            - --config-name
+            - production
+            - ++db.host=$(DB_HOST)
+            - ++db.port=$(DB_PORT)
+          env:
+            - name: DB_HOST
+              value: rethinkdb
+            - name: DB_PORT
+              value: "28015"
