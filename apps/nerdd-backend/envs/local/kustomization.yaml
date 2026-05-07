@@ -14,3 +14,4 @@ patches:
       kind: Deployment
       name: nerdd-backend
     path: patch-deployment.yaml
+  - path: patch-job.yaml
