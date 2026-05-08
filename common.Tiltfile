@@ -29,12 +29,23 @@ def replace_namespace(yaml, new_namespace, replaceable_namespaces=['default']):
     for obj in objects:
         kind = obj['kind']
 
+        # skip cluster-scoped resources
+        if kind in [
+            'Namespace', 
+            'PersistentVolume', 
+            'StorageClass', 
+            'GatewayClass', 
+            'IngressClass', 
+            'ClusterRole',
+            'ClusterRoleBinding',
+        ]:
+            continue
+
         _replace(obj, ['metadata', 'namespace'])
 
         #
         # SPECIAL CASES
         #
-
         if kind == 'Deployment': # templates in deployments
             _replace(obj, ['spec', 'template', 'metadata', 'namespace'])
         elif kind == 'RoleBinding': # subjects in role bindings
