@@ -12,6 +12,15 @@ build_nerdd_image(
     live_update_module_and_link=not USE_PRODUCTION_IMAGE,
 )
 
+build_nerdd_image(
+    'nerdd-backend-init',
+    repository_url,
+    repository_name=project_name,
+    dockerfile_path='Dockerfile' if USE_PRODUCTION_IMAGE else 'Dockerfile.dev',
+    live_update=not USE_PRODUCTION_IMAGE,
+    live_update_module_and_link=not USE_PRODUCTION_IMAGE,
+)
+
 kustomize_resource(
     workload=project_name,
     kustomization_path='./envs/local/',
