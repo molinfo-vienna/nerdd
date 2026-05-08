@@ -22,13 +22,15 @@ build_nerdd_image(
 )
 
 kustomize_resource(
-    workload=project_name,
+    workload='nerdd-backend-init',
     kustomization_path='./envs/local/',
     namespace='local-{}'.format(project_name),
     create_namespace=True,
     resource_deps=['message-broker', 's3', 'rethinkdb', 'nginx-gateway'],
     labels=['backend']
 )
+
+k8s_resource(project_name, resource_deps=['nerdd-backend-init'])
 
 # Run once at startup and allow manual reruns without reinitializing on every code edit.
 k8s_resource('nerdd-backend-init', trigger_mode=TRIGGER_MODE_MANUAL, auto_init=True)
