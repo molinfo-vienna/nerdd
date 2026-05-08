@@ -29,3 +29,6 @@ kustomize_resource(
     resource_deps=['message-broker', 's3', 'rethinkdb', 'nginx-gateway'],
     labels=['backend']
 )
+
+# Run once at startup and allow manual reruns without reinitializing on every code edit.
+k8s_resource('nerdd-backend-init', trigger_mode=TRIGGER_MODE_MANUAL, auto_init=True)
