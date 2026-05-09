@@ -256,6 +256,21 @@ kubectl get secret -n argocd argocd-initial-admin-secret -o jsonpath='{.data.pas
   used broker (e.g. `apps/kafka/envs/dev/kustomization.yaml`) and enable resources of the target
   message broker (e.g. `apps/rabbitmq/envs/dev/kustomization.yaml`) 
 
+### Rerun backend database initialization
+
+The `nerdd-backend-init` Job creates missing tables and indexes and is run automatically when
+applying the `nerdd-backend` YAML files. If it fails or is not executed, you can run the
+initialization job again manually. When using the `minimum` stack:
+
+```sh
+kubectl -n minimum delete job nerdd-backend-init --ignore-not-found
+kubectl -n minimum apply -k apps/nerdd-backend/envs/minimum
+kubectl -n minimum logs job/nerdd-backend-init
+```
+
+With Tilt running, use `tilt trigger nerdd-backend-init`. For Docker Compose, use
+`docker compose -f stacks/minimum/compose.yaml run --rm nerdd-backend-init`.
+
 ### Uninstall
 
 ```sh
