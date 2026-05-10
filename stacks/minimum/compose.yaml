@@ -38,31 +38,48 @@ services:
           /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic "$$topic" --partitions 1 --replication-factor 1
         done
 
-  minio:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
-    command: server /data --console-address :9001
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.59
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cat > /tmp/s3.json <<'EOF'
+        {
+          "identities": [
+            {
+              "name": "admin",
+              "credentials": [
+                {
+                  "accessKey": "seaweedadmin",
+                  "secretKey": "seaweedadmin"
+                }
+              ],
+              "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+            }
+          ]
+        }
+        EOF
+        exec weed server -dir=/data -filer -s3 -s3.config=/tmp/s3.json
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8333/readyz || curl -fsS http://127.0.0.1:8333/status"]
       interval: 5s
       timeout: 5s
       retries: 30
     volumes:
-      - minio-data:/data
+      - seaweedfs-data:/data
 
-  minio-init:
-    image: minio/mc:RELEASE.2025-08-13T08-35-41Z
+  seaweedfs-init:
+    image: chrislusf/seaweedfs:4.59
     depends_on:
-      minio:
-        condition: service_started
+      seaweedfs:
+        condition: service_healthy
     restart: "no"
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
-        until mc alias set local http://minio:9000 minioadmin minioadmin; do sleep 1; done
-        mc mb --ignore-existing local/job-data
+        if ! echo "s3.bucket.list" | weed shell -master=seaweedfs:9333 -filer=seaweedfs:8888 | grep -qE '^[[:space:]]+job-data([[:space:]]|$$)'; then
+          echo "s3.bucket.create -name job-data" | weed shell -master=seaweedfs:9333 -filer=seaweedfs:8888
+        fi
 
   rethinkdb:
     image: rethinkdb:2.4.4-bookworm-slim
@@ -107,7 +124,7 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      minio-init:
+      seaweedfs-init:
         condition: service_completed_successfully
       rethinkdb:
         condition: service_healthy
@@ -122,44 +139,44 @@ services:
       - ++channel.broker_url=kafka:9092
       - ++channel.broker_username=
       - ++channel.broker_password=
-      - ++s3_url=http://minio:9000
+      - ++s3_url=http://seaweedfs:8333
       - ++s3_bucket=job-data
-      - ++s3_access_key_id=minioadmin
-      - ++s3_secret_access_key=minioadmin
+      - ++s3_access_key_id=seaweedadmin
+      - ++s3_secret_access_key=seaweedadmin
 
   nerdd-process-jobs:
     image: ghcr.io/molinfo-vienna/nerdd-process-jobs:latest
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      minio-init:
+      seaweedfs-init:
         condition: service_completed_successfully
     command:
       - --channel=kafka
       - --broker-url=kafka:9092
       - --broker-username=
       - --broker-password=
-      - --s3-url=http://minio:9000
+      - --s3-url=http://seaweedfs:8333
       - --s3-bucket=job-data
-      - --s3-access-key-id=minioadmin
-      - --s3-secret-access-key=minioadmin
+      - --s3-access-key-id=seaweedadmin
+      - --s3-secret-access-key=seaweedadmin
 
   nerdd-serialize-jobs:
     image: ghcr.io/molinfo-vienna/nerdd-serialize-jobs:latest
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      minio-init:
+      seaweedfs-init:
         condition: service_completed_successfully
     command:
       - --channel=kafka
       - --broker-url=kafka:9092
       - --broker-username=
       - --broker-password=
-      - --s3-url=http://minio:9000
+      - --s3-url=http://seaweedfs:8333
       - --s3-bucket=job-data
-      - --s3-access-key-id=minioadmin
-      - --s3-secret-access-key=minioadmin
+      - --s3-access-key-id=seaweedadmin
+      - --s3-secret-access-key=seaweedadmin
 
   cypstrate:
     image: ghcr.io/molinfo-vienna/cypstrate:latest
@@ -168,7 +185,7 @@ services:
         condition: service_completed_successfully
       cypstrate-topic-init:
         condition: service_completed_successfully
-      minio-init:
+      seaweedfs-init:
         condition: service_completed_successfully
     entrypoint: ["/env/bin/nerdd_prediction_server"]
     command:
@@ -177,10 +194,10 @@ services:
       - --broker-url=kafka:9092
       - --broker-username=
       - --broker-password=
-      - --s3-url=http://minio:9000
+      - --s3-url=http://seaweedfs:8333
       - --s3-bucket=job-data
-      - --s3-access-key-id=minioadmin
-      - --s3-secret-access-key=minioadmin
+      - --s3-access-key-id=seaweedadmin
+      - --s3-secret-access-key=seaweedadmin
 
   cypstrate-topic-init:
     image: apache/kafka:4.0.0
@@ -239,5 +256,5 @@ services:
 
 volumes:
   kafka-data:
-  minio-data:
+  seaweedfs-data:
   rethinkdb-data:
