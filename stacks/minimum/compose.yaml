@@ -68,7 +68,7 @@ services:
     image: rethinkdb:2.4.4-bookworm-slim
     command: rethinkdb --bind all
     healthcheck:
-      test: ["CMD-SHELL", "rethinkdb --version"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/28015"]
       interval: 5s
       timeout: 5s
       retries: 10
