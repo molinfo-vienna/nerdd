@@ -8,8 +8,8 @@ metadata:
 spec:
   scaleTargetRef:
     name: APP_NAME
-  pollingInterval: 1
-  cooldownPeriod: 30
+  pollingInterval: 30
+  cooldownPeriod: 300
   minReplicaCount: 2
   maxReplicaCount: 2
   triggers:
