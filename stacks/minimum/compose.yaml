@@ -40,46 +40,17 @@ services:
 
   seaweedfs:
     image: chrislusf/seaweedfs:4.59
-    entrypoint: ["/bin/sh", "-ec"]
-    command:
-      - |
-        cat > /tmp/s3.json <<'EOF'
-        {
-          "identities": [
-            {
-              "name": "admin",
-              "credentials": [
-                {
-                  "accessKey": "seaweedadmin",
-                  "secretKey": "seaweedadmin"
-                }
-              ],
-              "actions": ["Admin", "Read", "List", "Tagging", "Write"]
-            }
-          ]
-        }
-        EOF
-        exec weed server -dir=/data -filer -s3 -s3.config=/tmp/s3.json
+    command: ["mini", "-dir=/data", "-bucket=job-data"]
+    environment:
+      AWS_ACCESS_KEY_ID: seaweedadmin
+      AWS_SECRET_ACCESS_KEY: seaweedadmin
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8333/readyz || curl -fsS http://127.0.0.1:8333/status"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8333/readyz"]
       interval: 5s
       timeout: 5s
       retries: 30
     volumes:
       - seaweedfs-data:/data
-
-  seaweedfs-init:
-    image: chrislusf/seaweedfs:4.59
-    depends_on:
-      seaweedfs:
-        condition: service_healthy
-    restart: "no"
-    entrypoint: ["/bin/sh", "-ec"]
-    command:
-      - |
-        if ! echo "s3.bucket.list" | weed shell -master=seaweedfs:9333 -filer=seaweedfs:8888 | grep -qE '^[[:space:]]+job-data([[:space:]]|$$)'; then
-          echo "s3.bucket.create -name job-data" | weed shell -master=seaweedfs:9333 -filer=seaweedfs:8888
-        fi
 
   rethinkdb:
     image: rethinkdb:2.4.4-bookworm-slim
@@ -124,8 +95,8 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      seaweedfs-init:
-        condition: service_completed_successfully
+      seaweedfs:
+        condition: service_healthy
       rethinkdb:
         condition: service_healthy
       nerdd-backend-init:
@@ -149,8 +120,8 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      seaweedfs-init:
-        condition: service_completed_successfully
+      seaweedfs:
+        condition: service_healthy
     command:
       - --channel=kafka
       - --broker-url=kafka:9092
@@ -166,8 +137,8 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      seaweedfs-init:
-        condition: service_completed_successfully
+      seaweedfs:
+        condition: service_healthy
     command:
       - --channel=kafka
       - --broker-url=kafka:9092
@@ -185,8 +156,8 @@ services:
         condition: service_completed_successfully
       cypstrate-topic-init:
         condition: service_completed_successfully
-      seaweedfs-init:
-        condition: service_completed_successfully
+      seaweedfs:
+        condition: service_healthy
     entrypoint: ["/env/bin/nerdd_prediction_server"]
     command:
       - cypstrate.CypstrateModel
