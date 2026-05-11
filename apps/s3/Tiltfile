@@ -5,8 +5,7 @@ kustomize_resource(
     kustomization_path='./envs/local/',
     namespace='local-s3',
     create_namespace=True,
-    port_forwards=['9000:9000', '9090:9090'],
-    resource_deps=['minio-operator', 'external-secrets-check'],
-    objects=['operator:Service:minio-operator'],
+    port_forwards=['8333:8333', '8888:8888'],
+    resource_deps=['external-secrets-check'],
     labels=['infra']
 )
