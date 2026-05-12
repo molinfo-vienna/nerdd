@@ -20,6 +20,7 @@ spec:
             - mini
             - -dir=/data
             - -bucket=job-data
+            - -s3.port=8333
           env:
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
