@@ -3,7 +3,7 @@ kind: Kustomization
 
 resources:
   # argocd
-  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.1.16/manifests/install.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.2.12/manifests/install.yaml
   # argocd image updater
   - https://raw.githubusercontent.com/argoproj-labs/argocd-image-updater/v1.4.0/config/install.yaml
 
