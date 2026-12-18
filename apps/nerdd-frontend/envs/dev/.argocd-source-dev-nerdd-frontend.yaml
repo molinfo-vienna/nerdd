@@ -1,3 +1,3 @@
 kustomize:
   images:
-  - ghcr.io/molinfo-vienna/nerdd-frontend:latest@sha256:05cc758d6c301372c2495b89c626057505a563f00fc1babe8756f98fe71cf732
+  - ghcr.io/molinfo-vienna/nerdd-frontend:latest@sha256:5edc9b620c9020d2756dad76dce3829aab4a3025177e7802748b6fb485fc1694
