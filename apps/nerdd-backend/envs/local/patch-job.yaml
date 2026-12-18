@@ -1,0 +1,13 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nerdd-backend-init
+spec:
+  template:
+    spec:
+      containers:
+        - name: nerdd-backend-init
+          image: nerdd-backend-init:latest
+          env:
+            - name: DB_HOST
+              value: rethinkdb.local-rethinkdb

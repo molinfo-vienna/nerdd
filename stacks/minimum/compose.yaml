@@ -88,8 +88,19 @@ services:
       - --broker-username=
       - --broker-password=
 
+  nerdd-backend-init:
+    image: ghcr.io/molinfo-vienna/nerdd-backend:latest
+    restart: on-failure
+    entrypoint: ["/env/bin/python3", "-m", "nerdd_backend.init"]
+    command:
+      - --config-name
+      - production
+      - ++db.host=rethinkdb
+      - ++db.port=28015
+
   nerdd-backend:
     image: ghcr.io/molinfo-vienna/nerdd-backend:latest
+    restart: on-failure
     depends_on:
       kafka-init:
         condition: service_completed_successfully
