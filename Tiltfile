@@ -73,10 +73,6 @@ apps = [
     'nerdd-frontend',
     'nerdd-process-jobs',
     'nerdd-serialize-jobs',
-
-    # optional for monitoring:
-    'argocd',
-    'routeboard',
 ]
 
 message_broker = cfg['message_broker']
