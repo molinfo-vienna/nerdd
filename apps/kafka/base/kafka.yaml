@@ -32,10 +32,13 @@ spec:
     config:
       auto.create.topics.enable: "false"
       # allow messages to have a size of 10MB = 10485760 bytes
-      producer.max.request.size: 10485760
-      consumer.max.request.size: 10485760
-      max.partition.fetch.bytes: 10485760
       message.max.bytes: 10485760
+      # slightly larger than message.max.bytes (10 MiB + 64 KiB) for batch/record overhead
+      replica.fetch.max.bytes: 10551296
+      # avoid rebalance storms
+      group.initial.rebalance.delay.ms: 10000
+      # allow higher session timeouts due to heavy ML workloads
+      group.max.session.timeout.ms: 300000
     # for prometheus / grafana:
     metricsConfig:
       type: jmxPrometheusExporter
