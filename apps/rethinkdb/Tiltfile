@@ -1,12 +1,5 @@
 load('../../common.Tiltfile', 'kustomize_resource')
 
-local_resource(
-    name='reset-statefulset-data',
-    cmd='kubectl delete pvc -l app=rethinkdb -n local-rethinkdb || true',
-    deps=[],
-    labels=['infra']
-)
-
 kustomize_resource(
     workload='rethinkdb',
     kustomization_path='./envs/local/',
@@ -14,7 +7,7 @@ kustomize_resource(
     create_namespace=True,
     port_forwards=['8084:8080', '28015:28015', '29015:29015'],
     resource_deps=[
-        'nginx-gateway', 'external-secrets-check', 'reset-statefulset-data'
+        'nginx-gateway', 'external-secrets-check'
     ],
     labels=['infra']
 )

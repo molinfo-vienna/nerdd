@@ -1,9 +1,10 @@
-- op: replace
-  path: /spec/volumeClaimTemplates/0/spec/storageClassName
-  value: null
-- op: replace
-  path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
-  value: 10Gi
+- op: remove
+  path: /spec/volumeClaimTemplates
+- op: add
+  path: /spec/template/spec/volumes
+  value:
+    - name: data
+      emptyDir: {}
 - op: replace
   path: /spec/replicas
   value: 1
