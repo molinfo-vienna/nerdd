@@ -68,7 +68,7 @@ services:
     image: rethinkdb:2.4.4-bookworm-slim
     command: rethinkdb --bind all
     healthcheck:
-      test: ["CMD-SHELL", "rethinkdb --version"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/28015"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -90,6 +90,9 @@ services:
 
   nerdd-backend-init:
     image: ghcr.io/molinfo-vienna/nerdd-backend:latest
+    depends_on:
+      rethinkdb:
+        condition: service_healthy
     restart: on-failure
     entrypoint: ["/env/bin/python3", "-m", "nerdd_backend.init"]
     command:
@@ -108,6 +111,8 @@ services:
         condition: service_completed_successfully
       rethinkdb:
         condition: service_healthy
+      nerdd-backend-init:
+        condition: service_completed_successfully
     command:
       - --config-name
       - production
