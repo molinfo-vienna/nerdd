@@ -68,10 +68,7 @@ components:
 
 * [Strimzi](https://strimzi.io/)
   * option 1: official installation guide
-  * option 2: `kubectl apply -k https://github.com/molinfo-vienna/nerdd//apps/strimzi/envs/infra?ref=main`
-* [MinIO](https://operator.min.io/)
-  * option 1: official installation guide
-  * option 2: `kubectl apply -k https://github.com/molinfo-vienna/nerdd//apps/minio-operator/envs/minimum?ref=main`
+  * option 2: `kubectl apply --server-side -k https://github.com/molinfo-vienna/nerdd//apps/strimzi/envs/infra?ref=main`
 
 Install the NERDD components (i.e. frontend, backend, job workers, database, kafka, s3 storage, cypstrate):
 

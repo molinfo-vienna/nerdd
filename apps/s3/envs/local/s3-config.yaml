@@ -9,26 +9,23 @@ spec:
     template:
       type: Opaque
       data:
-        s3_url: "http://minio.local-s3.svc"
+        s3_url: "http://s3.local-s3.svc"
         s3_access_key_id: "taboo"
         s3_secret_access_key: "{{ .password }}"
         s3_bucket_name: "job-data"
         accesskey: "taboo"
         secretkey: "{{ .password }}"
-        config.env: |
-          export MINIO_ROOT_USER="taboo"
-          export MINIO_ROOT_PASSWORD="{{ .password }}"
   dataFrom:
     - sourceRef:
         generatorRef:
           apiVersion: generators.external-secrets.io/v1alpha1
           kind: Password
-          name: minio-password-generator
+          name: s3-password-generator
 ---
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Password
 metadata:
-  name: minio-password-generator
+  name: s3-password-generator
 spec:
   length: 40
   allowRepeat: true

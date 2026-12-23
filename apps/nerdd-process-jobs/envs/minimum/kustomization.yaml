@@ -13,10 +13,10 @@ secretGenerator:
       - broker_password=""
   - name: s3-config-process-jobs
     literals:
-      - s3_url=http://minio.minimum.svc
+      - s3_url=http://s3.minimum.svc
       - s3_bucket=job-data
-      - s3_access_key_id=minioadmin
-      - s3_secret_access_key=minioadmin
+      - s3_access_key_id=seaweedadmin
+      - s3_secret_access_key=seaweedadmin
 
 patches:
   - target:

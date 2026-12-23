@@ -67,7 +67,6 @@ apps = [
     'nginx-gateway',
     'keda',
     'rethinkdb',
-    'minio-operator',
     'nerdd-init-system',
     'nerdd-backend',
     'nerdd-frontend',
